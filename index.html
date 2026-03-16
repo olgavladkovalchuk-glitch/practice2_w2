@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Задание: Карточка персонажа</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[style*="JetBrains"],code,pre,.code-editor,.solution-code,.tag,.section-title,.steps li::before,.task-list li::before,.deadline,.editor-label,.btn,.progress-text,.warn-title,.check-label code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+body{background:#050d12;color:#f0f7fb;font-family:'Inter',sans-serif;line-height:1.6;min-height:100vh;display:flex;justify-content:center;padding:40px 20px;overflow-x:hidden}
+.page{max-width:720px;width:100%}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:2px;padding:4px 10px;border-radius:4px;color:#2dd4e4;background:rgba(45,212,228,.12);border:1px solid rgba(45,212,228,.25);margin-bottom:14px}
+h1{font-size:clamp(24px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px}
+.subtitle{font-size:15px;color:#7a9bb0;margin-bottom:20px}
+
+.task-card{background:linear-gradient(135deg,#0f1c25 0%,#162636 100%);border:1.5px solid #2dd4e4;border-radius:10px;padding:24px 26px;margin-bottom:20px;position:relative;overflow:hidden}
+.task-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#2dd4e4,#c45cdb)}
+.task-desc{font-size:15px;line-height:1.7;margin-bottom:16px}
+.task-desc strong{color:#2dd4e4}
+.task-list{list-style:none;counter-reset:task;margin-bottom:16px}
+.task-list li{counter-increment:task;padding-left:30px;position:relative;margin-bottom:8px;font-size:14px;line-height:1.6}
+.task-list li::before{content:counter(task);position:absolute;left:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#050d12;background:#2dd4e4;width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;top:1px}
+.deadline{display:inline-flex;align-items:center;gap:8px;background:rgba(196,92,219,.15);border:1px solid rgba(196,92,219,.3);border-radius:6px;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#e0b0f0;margin-top:4px}
+.submit-link{color:#2dd4e4;text-decoration:none;border-bottom:1px dashed #2dd4e4;transition:opacity .2s}
+.submit-link:hover{opacity:.7}
+
+.progress-wrap{margin-bottom:28px}
+.progress-bar{height:6px;background:#1e3548;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#2dd4e4,#c45cdb);border-radius:3px;transition:width .4s ease}
+.progress-text{font-family:'JetBrains Mono',monospace;font-size:11px;color:#7a9bb0;margin-top:6px;text-align:right}
+
+.section{background:#0f1c25;border:1px solid #1e3548;border-radius:8px;padding:22px 24px;margin-bottom:16px}
+.section-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#7a9bb0;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:#1e3548}
+
+.steps{list-style:none;counter-reset:step}
+.steps li{counter-increment:step;padding-left:28px;position:relative;margin-bottom:6px;font-size:14px}
+.steps li::before{content:counter(step);position:absolute;left:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:#050d12;background:#2dd4e4;width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;top:2px}
+
+.checklist{list-style:none}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #1e354833;cursor:pointer;user-select:none;transition:opacity .2s}
+.check-item:last-child{border:none}
+.check-item:hover{opacity:.85}
+.check-box{flex-shrink:0;width:18px;height:18px;border:1.5px solid #1e3548;border-radius:4px;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s;background:transparent}
+.check-item.done .check-box{background:#2dd4e4;border-color:#2dd4e4}
+.check-box svg{opacity:0;transition:opacity .2s}
+.check-item.done .check-box svg{opacity:1}
+.check-item.done .check-label{text-decoration:line-through;opacity:.5}
+.check-label{font-size:14px;line-height:1.5}
+
+code{font-family:'JetBrains Mono',monospace;font-size:12px;background:#020810;padding:2px 6px;border-radius:3px;border:1px solid #1e3548;color:#2dd4e4}
+
+.editor-wrap{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.editor-label{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#7a9bb0;margin-bottom:6px}
+textarea.code-editor{width:100%;min-height:320px;background:#020810;border:1px solid #1e3548;border-radius:6px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;color:#f0f7fb;resize:vertical;outline:none;tab-size:2;transition:border-color .2s}
+textarea.code-editor:focus{border-color:#2dd4e4}
+.preview-frame{width:100%;min-height:320px;background:#111;border:3px solid #1e3548;border-radius:6px;overflow:hidden}
+.preview-frame iframe{width:100%;height:480px;border:none}
+.preview-placeholder{display:flex;align-items:center;justify-content:center;height:320px;color:#7a9bb0;font-size:13px;text-align:center;padding:20px}
+.btn-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:8px 16px;border-radius:6px;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn-run{background:#2dd4e4;color:#050d12}
+.btn-run:hover{background:#5be0ed}
+.btn-check{background:#f0f7fb;color:#050d12}
+.btn-check:hover{background:#d0e8f0}
+.btn-reset{background:transparent;border:1px solid #1e3548;color:#7a9bb0}
+.btn-reset:hover{border-color:#2dd4e4;color:#2dd4e4}
+.btn-solution{background:transparent;border:1px solid rgba(196,92,219,.3);color:#c45cdb}
+.btn-solution:hover{background:rgba(196,92,219,.1)}
+
+.feedback{margin-top:12px;padding:12px 16px;border-radius:6px;font-size:13px;display:flex;align-items:flex-start;gap:8px;animation:fadeIn .3s ease}
+.feedback.ok{background:rgba(45,212,228,.1);border:1px solid rgba(45,212,228,.3);color:#2dd4e4}
+.feedback.fail{background:rgba(196,92,219,.1);border:1px solid rgba(196,92,219,.3);color:#c45cdb}
+.feedback ul{list-style:none;margin:0;padding:0}
+.feedback li{padding:2px 0}
+.feedback li::before{content:'×';margin-right:6px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.feedback.ok li::before{content:'✓'}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+.warn{background:rgba(196,92,219,.1);border:1px solid rgba(196,92,219,.2);border-radius:8px;padding:18px 22px;margin-bottom:16px}
+.warn-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#c45cdb;margin-bottom:10px}
+.warn ul{list-style:none}
+.warn li{font-size:13px;padding:3px 0 3px 18px;position:relative;color:#c9aed4}
+.warn li::before{content:'×';position:absolute;left:0;color:#c45cdb;font-weight:700;font-family:'JetBrains Mono',monospace}
+
+.info-box{background:rgba(45,212,228,.06);border:1px solid rgba(45,212,228,.2);border-radius:8px;padding:18px 22px;margin-bottom:16px}
+.info-box-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:#2dd4e4;margin-bottom:10px}
+.info-box ol{list-style:none;counter-reset:info}
+.info-box li{counter-increment:info;padding-left:24px;position:relative;font-size:13px;margin-bottom:6px;color:#a0c8d8;line-height:1.6}
+.info-box li::before{content:counter(info);position:absolute;left:0;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:#050d12;background:#2dd4e4;width:17px;height:17px;border-radius:3px;display:flex;align-items:center;justify-content:center;top:2px}
+.info-box a{color:#2dd4e4;text-decoration:none;border-bottom:1px dashed rgba(45,212,228,.4);transition:opacity .2s}
+.info-box a:hover{opacity:.7}
+.info-box .note{font-size:12px;color:#7a9bb0;margin-top:8px;padding-left:4px;font-style:italic}
+
+.example-card{background:#0a0a0a;border:2px solid #c45cdb;border-radius:12px;padding:0;margin:16px auto;box-shadow:0 0 30px rgba(196,92,219,.15),0 0 60px rgba(45,212,228,.08);font-family:'Inter',sans-serif;color:#f0f7fb;position:relative;overflow:hidden;max-width:360px}
+.example-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#c45cdb,#2dd4e4)}
+.example-card img{width:100%;height:200px;object-fit:cover;display:block}
+.example-card section{padding:20px 24px 24px}
+.example-card h2{font-size:22px;font-weight:700;margin-bottom:2px;background:linear-gradient(90deg,#c45cdb,#2dd4e4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.example-card .char-class{font-family:'JetBrains Mono',monospace;font-size:11px;color:#c45cdb;text-transform:uppercase;letter-spacing:2px;margin-bottom:14px}
+.example-card hr{border:none;height:1px;background:linear-gradient(90deg,transparent,#1e3548,transparent);margin:14px 0}
+.example-card .stats{list-style:none;text-align:center;font-size:12px;margin:0 0 14px;padding:0}
+.example-card .stats li{display:inline-block;width:30%;text-align:center}
+.example-card strong{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:#2dd4e4;display:block}
+.example-card small{color:#7a9bb0;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.example-card .char-desc{font-size:13px;color:#7a9bb0;line-height:1.7}
+.example-card .abilities{list-style:none;text-align:center;margin-top:14px;padding:0}
+.example-card .abilities li{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;padding:4px 10px;border-radius:4px;background:rgba(196,92,219,.12);border:1px solid rgba(196,92,219,.25);color:#c45cdb;margin:3px}
+
+.solution-wrap{margin-top:12px;display:none;animation:fadeIn .3s ease}
+.solution-wrap.visible{display:block}
+.solution-code{background:#020810;border:1px solid #1e3548;border-radius:6px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.7;color:#f0f7fb;overflow-x:auto;white-space:pre;max-height:500px;overflow-y:auto}
+
+.confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;overflow:hidden}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;top:-10px;animation:confettiFall 2.5s ease-out forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <span class="tag">Практическое задание</span>
+  <h1>Создай карточку персонажа</h1>
+  <p class="subtitle">HTML + CSS в одном файле — карточка героя из игры, аниме или фильма</p>
+
+  <!-- ═══ EXAMPLE ═══ -->
+  <div class="section">
+    <div class="section-title">Пример результата</div>
+    <article class="example-card">
+      <img src="https://i.ibb.co/1YZsZN7x/photo-2026-03-16-19-58-16.jpg" alt="Кибер-Самурай">
+      <section>
+        <h2>Кибер-Самурай</h2>
+        <p class="char-class">Мечник • Уровень 42</p>
+        <hr>
+        <ul class="stats">
+          <li><strong>92</strong><small>Атака</small></li>
+          <li><strong>78</strong><small>Защита</small></li>
+          <li><strong>85</strong><small>Скорость</small></li>
+        </ul>
+        <p class="char-desc">Странствующий воин из Нового Токио. Владеет плазменной катаной и наноброней.</p>
+        <ul class="abilities">
+          <li>Плазменный удар</li>
+          <li>Невидимость</li>
+          <li>Нанощит</li>
+        </ul>
+      </section>
+    </article>
+    <p style="text-align:center;font-size:13px;color:#7a9bb0;margin-top:8px">Персонаж может быть из игры, аниме, фильма или полностью выдуманный</p>
+  </div>
+
+  <!-- ═══ IMAGE HOSTING ═══ -->
+  <div class="info-box">
+    <div class="info-box-title">🖼 Как добавить картинку в карточку</div>
+    <p style="font-size:14px;margin-bottom:12px;color:#a0c8d8">Чтобы вставить изображение персонажа, нужна <strong style="color:#2dd4e4">ссылка на картинку</strong>. Загрузи изображение на бесплатный хостинг:</p>
+    <ol>
+      <li>Перейди на <a href="https://ru.imgbb.com/" target="_blank">ru.imgbb.com</a> — бесплатный хостинг картинок, загрузи картинку персонажа</li>
+      <li>После загрузки нажми правой кнопкой мыши на картинку и выбери <strong style="color:#f0f7fb">«Копировать URL-адрес ссылки»</strong></li>
+      <li>Вставь ссылку в тег: <code>&lt;img src="ССЫЛКА" alt="Имя"&gt;</code></li>
+    </ol>
+    <p class="note">💡 Можно использовать любой другой хостинг картинок или ссылку из интернета</p>
+  </div>
+
+  <!-- ═══ TASK CARD ═══ -->
+  <div class="task-card">
+    <div class="section-title">Задание</div>
+    <p class="task-desc">Создай <strong>карточку персонажа</strong> в одном HTML-файле. Стили пишем в <code>&lt;style&gt;</code> внутри <code>&lt;head&gt;</code>.</p>
+    <ol class="task-list">
+      <li>Каркас: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;body&gt;</code></li>
+      <li>Метаданные <code>&lt;meta charset="UTF-8"&gt;</code> и <code>&lt;title&gt;</code></li>
+      <li>Блок <code>&lt;style&gt;</code> внутри <code>&lt;head&gt;</code> — все стили только там</li>
+      <li>Тёмный фон страницы и светлый текст</li>
+      <li>Карточка по центру с рамкой и скруглёнными углами</li>
+      <li>Изображение персонажа <code>&lt;img src="..." alt="..."&gt;</code></li>
+      <li>Имя персонажа в <code>&lt;h1&gt;</code> и класс/роль</li>
+      <li>Характеристики (атака, защита и т.д.) или описание</li>
+      <li>Способности/навыки — список или бейджики</li>
+    </ol>
+    <p class="task-desc">Потренируйся в песочнице ниже, потом собери в <strong>Блокноте</strong> и сохрани как <code>character.html</code>.</p>
+    <p class="task-desc">Отправь в папку <a href="https://t.me/c/3855500684/9" target="_blank" class="submit-link">Домашки</a></p>
+    <div class="deadline"><span>⏰</span> Дедлайн: <strong>20 марта, 23:59 МСК</strong></div>
+  </div>
+
+  <!-- ═══ HOW TO SAVE ═══ -->
+  <div class="section">
+    <div class="section-title">Как сохранить файл</div>
+    <ol class="steps">
+      <li>Открой <strong>Блокнот</strong> (Пуск → набери «Блокнот»)</li>
+      <li>Скопируй готовый код из песочницы или напиши заново</li>
+      <li><strong>Файл → Сохранить как…</strong> → имя <code>character.html</code> → тип <strong>Все файлы</strong> → кодировка <strong>UTF-8</strong></li>
+      <li>Открой двойным кликом — проверь в браузере</li>
+    </ol>
+  </div>
+
+  <!-- ═══ SANDBOX ═══ -->
+  <div class="section">
+    <div class="section-title">Песочница — собери карточку здесь</div>
+    <div class="editor-wrap">
+      <div>
+        <div class="editor-label">Твой код</div>
+        <textarea class="code-editor" id="codeEditor" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <div class="editor-label">Превью</div>
+        <div class="preview-frame" id="previewFrame">
+          <div class="preview-placeholder">Нажми «▶ Запустить»<br>чтобы увидеть карточку</div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-run" onclick="runCode()">▶ Запустить</button>
+      <button type="button" class="btn btn-check" onclick="checkCode()">✓ Проверить код</button>
+      <button type="button" class="btn btn-solution" onclick="toggleSolution()">Показать решение</button>
+      <button type="button" class="btn btn-reset" onclick="resetCode()">↺ Сбросить</button>
+    </div>
+    <div id="feedback"></div>
+    <div class="solution-wrap" id="solutionWrap">
+      <div class="editor-label" style="margin-top:8px">Пример решения</div>
+      <div class="solution-code" id="solutionCode"></div>
+    </div>
+  </div>
+
+  <!-- ═══ CHECKLIST ═══ -->
+  <div class="section">
+    <div class="section-title">Чеклист перед сдачей</div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0 / 9 выполнено</div>
+    </div>
+    <ul class="checklist" id="checklist">
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Каркас: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;body&gt;</code></span>
+      </li>
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Метаданные <code>&lt;meta charset="UTF-8"&gt;</code> и <code>&lt;title&gt;</code></span>
+      </li>
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Стили в блоке <code>&lt;style&gt;</code> внутри <code>&lt;head&gt;</code></span>
+      </li>
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Тёмный фон <code>body</code> и светлый текст</span>
+      </li>
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Карточка по центру с рамкой и скруглением</span>
+      </li>
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Изображение персонажа <code>&lt;img&gt;</code></span>
+      </li>
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Имя в <code>&lt;h1&gt;</code> и класс/роль персонажа</span>
+      </li>
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Характеристики или описание персонажа</span>
+      </li>
+      <li class="check-item" onclick="toggleCheck(this)">
+        <span class="check-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#050d12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="check-label">Способности или навыки</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="warn">
+    <div class="warn-title">Частые ошибки</div>
+    <ul>
+      <li>Стили написаны в <code>&lt;body&gt;</code> вместо <code>&lt;head&gt;</code></li>
+      <li>Забыл закрывающий <code>&lt;/style&gt;</code> — вся страница ломается</li>
+      <li>В <code>&lt;img&gt;</code> нет атрибута <code>src</code> или ссылка битая</li>
+      <li>Нет <code>alt</code> у картинки — плохая практика</li>
+      <li>Написал <code>colour</code> вместо <code>color</code></li>
+      <li>Нет точки с запятой в конце CSS-свойства</li>
+      <li>Сохранил как <code>.txt</code> вместо <code>.html</code></li>
+    </ul>
+  </div>
+</div>
+
+<div class="confetti-wrap" id="confetti"></div>
+
+<script>
+var defaultCode = '<!DOCTYPE html>\n\
+<html>\n\
+<head>\n\
+  <meta charset="UTF-8">\n\
+  <title>Карточка персонажа</title>\n\
+  <style>\n\
+    body {\n\
+      background: #0a0a0a;\n\
+      color: #f0f0f0;\n\
+      font-family: Arial, sans-serif;\n\
+      margin: 0;\n\
+      padding: 40px 20px;\n\
+    }\n\
+\n\
+    article {\n\
+      /* Твои стили карточки */\n\
+      max-width: 360px;\n\
+      margin: 0 auto;\n\
+    }\n\
+\n\
+    article img {\n\
+      /* Стили для картинки */\n\
+      width: 100%;\n\
+    }\n\
+  </style>\n\
+</head>\n\
+<body>\n\
+  <article>\n\
+    <img src="https://i.ibb.co/1YZsZN7x/photo-2026-03-16-19-58-16.jpg" alt="Имя персонажа">\n\
+    <h1>Имя персонажа</h1>\n\
+  </article>\n\
+</body>\n\
+</html>';
+
+var solutionCode = '<!DOCTYPE html> <!-- говорим браузеру: это HTML5 -->\n\
+<html> <!-- начало всей страницы -->\n\
+<head> <!-- закулисье: настройки, не видны пользователю -->\n\
+  <meta charset="UTF-8"> <!-- кодировка, чтобы русские буквы работали -->\n\
+  <title>Кибер-Самурай</title> <!-- текст на вкладке браузера -->\n\
+  <style>\n\
+    /* ====== СТИЛИ СТРАНИЦЫ ====== */\n\
+\n\
+    body {\n\
+      background: #0a0a0a;      /* фон страницы (почти чёрный) */\n\
+      color: #f0f0f0;            /* цвет текста (светло-серый) */\n\
+      font-family: Arial, sans-serif; /* шрифт без засечек */\n\
+      margin: 0;                 /* убираем отступы браузера */\n\
+      padding: 40px 20px;        /* отступы от краёв экрана */\n\
+    }\n\
+\n\
+    /* ====== КАРТОЧКА ====== */\n\
+\n\
+    article {\n\
+      background: #111;          /* фон карточки (тёмно-серый) */\n\
+      border: 2px solid #c45cdb; /* рамка (фиолетовый неон) */\n\
+      border-radius: 12px;       /* скруглённые углы */\n\
+      max-width: 360px;          /* максимальная ширина */\n\
+      margin: 0 auto;            /* центрируем карточку по горизонтали */\n\
+      overflow: hidden;          /* обрезаем всё за краями */\n\
+      /* rgba = цвет с прозрачностью (4-е число 0.2 = 20%) */\n\
+      box-shadow: 0 0 30px rgba(196, 92, 219, 0.2); /* свечение */\n\
+    }\n\
+\n\
+    /* ====== КАРТИНКА ====== */\n\
+\n\
+    article img {\n\
+      width: 100%;               /* на всю ширину карточки */\n\
+      height: 200px;             /* фиксированная высота */\n\
+      object-fit: cover;         /* обрезаем пропорционально */\n\
+      display: block;            /* убираем зазор под картинкой */\n\
+    }\n\
+\n\
+    /* ====== ТЕКСТОВЫЙ БЛОК ====== */\n\
+\n\
+    section {\n\
+      padding: 20px 24px 24px;   /* отступы: сверху, бока, снизу */\n\
+    }\n\
+\n\
+    /* ====== ИМЯ ПЕРСОНАЖА ====== */\n\
+\n\
+    h1 {\n\
+      font-size: 22px;           /* размер шрифта */\n\
+      margin: 0 0 4px;           /* отступ только снизу */\n\
+      color: #c45cdb;            /* фиолетовый */\n\
+    }\n\
+\n\
+    /* ====== КЛАСС/РОЛЬ ====== */\n\
+\n\
+    p.role {\n\
+      font-size: 11px;           /* маленький текст */\n\
+      text-transform: uppercase; /* ВСЕ БУКВЫ ЗАГЛАВНЫЕ */\n\
+      letter-spacing: 2px;       /* расстояние между буквами */\n\
+      color: #2dd4e4;            /* голубой неоновый */\n\
+      margin: 0 0 14px;          /* отступ снизу */\n\
+    }\n\
+\n\
+    /* ====== РАЗДЕЛИТЕЛЬ ====== */\n\
+\n\
+    hr {\n\
+      border: none;              /* убираем стандартную линию */\n\
+      height: 1px;               /* высота линии */\n\
+      /* градиент: прозрачный > серый > прозрачный */\n\
+      background: linear-gradient(90deg, transparent, #333, transparent);\n\
+      margin: 14px 0;            /* отступы сверху и снизу */\n\
+    }\n\
+\n\
+    /* ====== ХАРАКТЕРИСТИКИ ====== */\n\
+\n\
+    ul.stats {\n\
+      list-style: none;          /* убираем маркеры */\n\
+      text-align: center;        /* центрируем содержимое */\n\
+      margin: 0 0 14px;          /* отступ снизу */\n\
+      padding: 0;                /* убираем отступы списка */\n\
+    }\n\
+\n\
+    ul.stats li {\n\
+      display: inline-block;     /* элементы в строку */\n\
+      width: 30%;                /* каждый занимает треть */\n\
+      text-align: center;        /* текст по центру */\n\
+    }\n\
+\n\
+    ul.stats strong {            /* числовое значение */\n\
+      font-size: 20px;           /* крупный шрифт */\n\
+      color: #2dd4e4;            /* голубой */\n\
+      display: block;            /* на отдельной строке */\n\
+    }\n\
+\n\
+    ul.stats small {             /* подпись под числом */\n\
+      font-size: 10px;           /* мелкий текст */\n\
+      text-transform: uppercase; /* заглавные буквы */\n\
+      letter-spacing: 1px;       /* разрядка */\n\
+      color: #888;               /* серый */\n\
+    }\n\
+\n\
+    /* ====== ОПИСАНИЕ ====== */\n\
+\n\
+    p.description {\n\
+      font-size: 13px;           /* размер текста */\n\
+      color: #999;               /* серый */\n\
+      line-height: 1.7;          /* высота строки */\n\
+    }\n\
+\n\
+    /* ====== СПОСОБНОСТИ ====== */\n\
+\n\
+    ul.abilities {\n\
+      list-style: none;          /* убираем маркеры */\n\
+      text-align: center;        /* бейджики по центру */\n\
+      margin-top: 14px;          /* отступ сверху */\n\
+      padding: 0;                /* убираем отступы */\n\
+    }\n\
+\n\
+    ul.abilities li {            /* каждый бейджик */\n\
+      display: inline-block;     /* элементы в строку */\n\
+      font-size: 11px;           /* маленький текст */\n\
+      padding: 4px 10px;         /* внутренние отступы */\n\
+      margin: 3px;               /* расстояние между бейджиками */\n\
+      border-radius: 4px;        /* скруглённые углы */\n\
+      /* rgba = цвет + прозрачность (0.15 = 15% видимости) */\n\
+      background: rgba(196, 92, 219, 0.15);       /* полупрозрачный фон */\n\
+      border: 1px solid rgba(196, 92, 219, 0.3);  /* полупрозрачная рамка */\n\
+      color: #c45cdb;            /* фиолетовый текст */\n\
+    }\n\
+\n\
+  </style>\n\
+</head> <!-- конец закулисья -->\n\
+<body> <!-- начало видимой части -->\n\
+\n\
+  <article> <!-- карточка персонажа -->\n\
+    <img src="https://i.ibb.co/1YZsZN7x/photo-2026-03-16-19-58-16.jpg" alt="Кибер-Самурай"> <!-- картинка -->\n\
+    <section> <!-- текстовая часть -->\n\
+      <h1>Кибер-Самурай</h1> <!-- имя персонажа -->\n\
+      <p class="role">Мечник \u2022 Уровень 42</p> <!-- класс и уровень -->\n\
+      <hr> <!-- разделительная линия -->\n\
+      <ul class="stats"> <!-- характеристики -->\n\
+        <li><strong>92</strong><small>Атака</small></li> <!-- strong = жирный текст -->\n\
+        <li><strong>78</strong><small>Защита</small></li> <!-- small = мелкий текст -->\n\
+        <li><strong>85</strong><small>Скорость</small></li>\n\
+      </ul>\n\
+      <p class="description">Странствующий воин из Нового Токио. Владеет плазменной катаной и наноброней.</p> <!-- описание -->\n\
+      <ul class="abilities"> <!-- список способностей -->\n\
+        <li>Плазменный удар</li> <!-- каждая способность = элемент списка -->\n\
+        <li>Невидимость</li>\n\
+        <li>Нанощит</li>\n\
+      </ul>\n\
+    </section> <!-- конец текстовой части -->\n\
+  </article> <!-- конец карточки -->\n\
+\n\
+</body> <!-- конец видимой части -->\n\
+</html>';
+
+document.getElementById('codeEditor').value = defaultCode;
+
+// ── Checklist ──
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  var items = document.querySelectorAll('.check-item');
+  var done = document.querySelectorAll('.check-item.done').length;
+  var total = items.length;
+  document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+  document.getElementById('progressText').textContent = done + ' / ' + total + ' выполнено';
+  if (done === total) launchConfetti();
+}
+
+// ── Editor ──
+function runCode() {
+  var code = document.getElementById('codeEditor').value;
+  var frame = document.getElementById('previewFrame');
+  var blob = new Blob([code], { type: 'text/html; charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  frame.innerHTML = '<iframe title="preview" style="width:100%;height:480px;border:none;background:#0a0a0a"></iframe>';
+  var iframe = frame.querySelector('iframe');
+  iframe.src = url;
+  iframe.onload = function() { URL.revokeObjectURL(url); };
+}
+
+function resetCode() {
+  document.getElementById('codeEditor').value = defaultCode;
+  document.getElementById('previewFrame').innerHTML = '<div class="preview-placeholder">Нажми «▶ Запустить»<br>чтобы увидеть карточку</div>';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('solutionWrap').classList.remove('visible');
+}
+
+function toggleSolution() {
+  var wrap = document.getElementById('solutionWrap');
+  if (wrap.classList.contains('visible')) {
+    wrap.classList.remove('visible');
+  } else {
+    document.getElementById('solutionCode').textContent = solutionCode;
+    wrap.classList.add('visible');
+  }
+}
+
+// ── Check ──
+function checkCode() {
+  var code = document.getElementById('codeEditor').value;
+  var checks = [
+    { test: /<!doctype\s+html>/i.test(code), msg: '<code>&lt;!DOCTYPE html&gt;</code>' },
+    { test: /<html[\s>]/i.test(code) && /<\/html>/i.test(code), msg: '<code>&lt;html&gt;...&lt;/html&gt;</code>' },
+    { test: /<head[\s>]/i.test(code) && /<\/head>/i.test(code), msg: '<code>&lt;head&gt;...&lt;/head&gt;</code>' },
+    { test: /<body[\s>]/i.test(code) && /<\/body>/i.test(code), msg: '<code>&lt;body&gt;...&lt;/body&gt;</code>' },
+    { test: /meta\s+charset\s*=\s*["']utf-8["']/i.test(code), msg: '<code>&lt;meta charset="UTF-8"&gt;</code>' },
+    { test: /<title>.+<\/title>/i.test(code), msg: '<code>&lt;title&gt;</code> с текстом' },
+    { test: /<style[\s>][\s\S]*<\/style>/i.test(code), msg: 'Блок <code>&lt;style&gt;</code>' },
+    { test: /background\s*:/i.test(code) || /background-color\s*:/i.test(code), msg: 'CSS: тёмный фон (<code>background</code>)' },
+    { test: /\bcolor\s*:/i.test(code), msg: 'CSS: цвет текста (<code>color</code>)' },
+    { test: /border\s*:/i.test(code), msg: 'CSS: рамка (<code>border</code>)' },
+    { test: /border-radius\s*:/i.test(code), msg: 'CSS: скругление (<code>border-radius</code>)' },
+    { test: /<img\s[^>]*src\s*=/i.test(code), msg: 'Изображение <code>&lt;img src="..."&gt;</code>' },
+    { test: /<img\s[^>]*alt\s*=/i.test(code), msg: 'Атрибут <code>alt</code> у картинки' },
+    { test: /<h1[\s>]/i.test(code), msg: 'Заголовок <code>&lt;h1&gt;</code> (имя персонажа)' },
+  ];
+
+  var failed = checks.filter(function(c) { return !c.test; });
+  var allOk = failed.length === 0;
+
+  var html = '';
+  if (allOk) {
+    html = '<div class="feedback ok">Отлично! Все требования выполнены. Скопируй код в Блокнот и сохрани как <code>character.html</code></div>';
+    launchConfetti();
+  } else {
+    html = '<div class="feedback fail"><div><strong>Не хватает (' + failed.length + '):</strong><ul>' +
+      failed.map(function(f) { return '<li>' + f.msg + '</li>'; }).join('') +
+      '</ul></div></div>';
+  }
+  document.getElementById('feedback').innerHTML = html;
+}
+
+// ── Tab in textarea ──
+document.getElementById('codeEditor').addEventListener('keydown', function(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    var s = this.selectionStart, end = this.selectionEnd;
+    this.value = this.value.substring(0, s) + '  ' + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = s + 2;
+  }
+});
+
+// ── Confetti ──
+function launchConfetti() {
+  var wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  var colors = ['#2dd4e4','#c45cdb','#f0f7fb','#4ade80','#facc15'];
+  for (var i = 0; i < 60; i++) {
+    var piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 0.8 + 's';
+    piece.style.animationDuration = (1.5 + Math.random()) + 's';
+    piece.style.width = (5 + Math.random() * 6) + 'px';
+    piece.style.height = (5 + Math.random() * 6) + 'px';
+    wrap.appendChild(piece);
+  }
+  setTimeout(function() { wrap.innerHTML = ''; }, 3000);
+}
+</script>
+</body>
+</html>
